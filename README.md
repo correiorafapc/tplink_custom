@@ -45,7 +45,7 @@ Packaging: the domain is **`tplink_custom`** (so it can coexist with the core
 
 ## Requirements
 
-- `python-kasa[speedups]==0.10.2` (declared in the manifest; HA installs it
+- `python-kasa[speedups]==0.13.0` (declared in the manifest; HA installs it
   automatically).
 
 ## Installation (via HACS)
