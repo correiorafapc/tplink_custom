@@ -25,6 +25,7 @@ from homeassistant.const import (
 )
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_create_clientsession
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.storage import Store
@@ -211,28 +212,39 @@ async def async_discover_devices(hass: HomeAssistant) -> dict[str, Device]:
     """
     creds = await get_credentials(hass)
 
-    # Prefer limiting to configured adapters if possible.
-    adapters = await network.async_get_adapters(hass)
-    broadcast_addrs: list[str] = []
-    for adapter in adapters:
-        for ip in adapter.get("ipv4", []):
-            bcast = ip.get("broadcast")
-            if bcast:
-                broadcast_addrs.append(bcast)
+    # Broadcast on every enabled adapter (same approach as upstream core).
+    # NOTE: Discover.discover() has no `broadcast` kwarg and HA adapter ipv4
+    # entries have no "broadcast" key, so the previous code always raised
+    # TypeError (swallowed below) and discovery never returned anything.
+    broadcast_addrs = [
+        str(addr) for addr in await network.async_get_ipv4_broadcast_addresses(hass)
+    ] or ["255.255.255.255"]
 
+    devices: dict[str, Device] = {}
     _install_camera_filter()
     try:
-        devices = await Discover.discover(
-            credentials=creds,
-            timeout=DISCOVERY_TIMEOUT,
-            discovery_timeout=DISCOVERY_TIMEOUT,
-            broadcast=broadcast_addrs or None,
+        results = await asyncio.gather(
+            *(
+                Discover.discover(
+                    target=address,
+                    credentials=creds,
+                    timeout=DISCOVERY_TIMEOUT,
+                    discovery_timeout=DISCOVERY_TIMEOUT,
+                )
+                for address in broadcast_addrs
+            ),
+            return_exceptions=True,
         )
-    except Exception as ex:  # noqa: BLE001
-        _LOGGER.debug("Discovery failed: %s", ex, exc_info=True)
-        return {}
     finally:
         _remove_camera_filter()
+
+    for address, result in zip(broadcast_addrs, results, strict=True):
+        if isinstance(result, BaseException):
+            _LOGGER.debug(
+                "Discovery on %s failed: %s", address, result, exc_info=result
+            )
+            continue
+        devices.update(result)
 
     # Return dict keyed by formatted MAC
     out: dict[str, Device] = {}
@@ -398,6 +410,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: TPLinkConfigEntry) -> bo
         parent_coordinator=coordinator,
         camera_credentials=camera_creds,
         live_view=entry.data.get("live_view"),
+    )
+
+    # Register the parent device before the platforms load so child device
+    # entities can resolve their via_device_id from it on first setup.
+    dr.async_get(hass).async_get_or_create(
+        config_entry_id=entry.entry_id,
+        identifiers={(DOMAIN, device.device_id)},
     )
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)

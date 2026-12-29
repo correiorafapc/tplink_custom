@@ -23,7 +23,11 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity import EntityDescription
-from homeassistant.helpers.typing import UNDEFINED, UndefinedType
+try:
+    # HA 2026.12+: single sentinel replaces UNDEFINED / UndefinedType
+    from homeassistant.helpers.typing import Undefined
+except ImportError:  # HA 2026.11 and older
+    from homeassistant.helpers.typing import UNDEFINED as Undefined
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import get_device_name, legacy_device_id
@@ -75,6 +79,8 @@ EXCLUDED_FEATURES = {
     "current_firmware_version",
     "available_firmware_version",
     "update_available",
+    # Used for entity availability instead of its own entity (python-kasa 0.13+)
+    "available",
     "check_latest_firmware",
     # siren
     "alarm",
@@ -218,31 +224,41 @@ class CoordinatedTPLinkEntity(CoordinatorEntity[TPLinkDataUpdateCoordinator], AB
             translation_key = "unnamed_device"
             translation_placeholders = {"model": device.model}
 
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, str(registry_device.device_id))},
-            manufacturer="TP-Link",
-            model=registry_device.model,
-            name=device_name,
-            translation_key=translation_key,
-            translation_placeholders=translation_placeholders,
-            sw_version=registry_device.hw_info["sw_ver"],
-            hw_version=registry_device.hw_info["hw_ver"],
-        )
+        device_info_kwargs: dict[str, Any] = {
+            "identifiers": {(DOMAIN, str(registry_device.device_id))},
+            "manufacturer": "TP-Link",
+            "model": registry_device.model,
+            "name": device_name,
+            "translation_key": translation_key,
+            "translation_placeholders": translation_placeholders,
+            "sw_version": registry_device.hw_info["sw_ver"],
+            "hw_version": registry_device.hw_info["hw_ver"],
+        }
 
         # child device entities will link via_device unless they were created
         # above on the parent. Otherwise the mac connections is set which or
         # for wall switches like the ks240 will mean the child and parent devices
         # are treated as one device.
+        # All fields are collected first and DeviceInfo is built once, because
+        # item assignment on DeviceInfo is deprecated (dataclass since HA 2026.x,
+        # removed in 2027.12.0).
         if (
             parent is not None
             and parent != registry_device
             and parent.device_type is not Device.Type.WallSwitch
         ):
-            self._attr_device_info["via_device"] = (DOMAIN, parent.device_id)
+            device_registry = dr.async_get(coordinator.hass)
+            parent_entry = device_registry.async_get_device_by_identifier(
+                (DOMAIN, parent.device_id), coordinator.config_entry.entry_id
+            )
+            if parent_entry is not None:
+                device_info_kwargs["via_device_id"] = parent_entry.id
         else:
-            self._attr_device_info["connections"] = {
+            device_info_kwargs["connections"] = {
                 (dr.CONNECTION_NETWORK_MAC, device.mac)
             }
+
+        self._attr_device_info = DeviceInfo(**device_info_kwargs)
 
         self._attr_unique_id = self._get_unique_id()
 
@@ -280,7 +296,8 @@ class CoordinatedTPLinkEntity(CoordinatorEntity[TPLinkDataUpdateCoordinator], AB
                 )
             self._attr_available = False
         else:
-            self._attr_available = available
+            # Hub children can be offline while the hub itself still answers
+            self._attr_available = available and self._device.is_available
 
     @callback
     def _handle_coordinator_update(self) -> None:
@@ -378,7 +395,7 @@ class CoordinatedTPLinkFeatureEntity(CoordinatedTPLinkEntity, ABC):
             # HA logic is to name entities based on the following logic:
             # _attr_name > translation.name > description.name
             # > device_class (if base platform supports).
-            name: str | None | UndefinedType = UNDEFINED
+            name: str | None | Undefined = Undefined
 
             # The state feature gets the device name or the child device
             # name if it's a child device

@@ -8,6 +8,48 @@ This project is a modified redistribution of HA core (Apache License 2.0).
 
 ---
 
+## [0.6.1]
+
+### Changed
+- Updated `python-kasa` from 0.12.0 to **0.13.0**, the version Home Assistant
+  core 2026.12.4 uses. Most relevant here: KLAP updates for IOT devices are
+  split into smaller requests, and KLAP responses are validated.
+- **Offline hub children** (`entity.py`). Entities of a child device the hub
+  reports as offline now show as unavailable, using python-kasa's new
+  `is_available`. The matching `available` feature is excluded, so it does not
+  get an entity of its own.
+
+### Fixed
+- **Child devices were not linked to their parent** (`entity.py`). The device
+  registry lookup was called with the wrong arguments and never found the
+  parent, so strip outlets and hub sensors had no "connected via" device.
+- The parent device is now registered before the platforms load
+  (`__init__.py`), so the link also works on first setup.
+
+---
+
+## [0.6.0]
+
+### Changed
+- Updated `python-kasa` from 0.10.2 to **0.12.0**. When a batched request to a
+  SMART device times out, the library now turns batching off for that device
+  and retries. IOT devices are no longer queried for HomeKit on every poll.
+- **Home Assistant 2026.12 compatibility** (`entity.py`). Uses the new
+  `Undefined` sentinel, falling back to `UNDEFINED` on older versions, and
+  builds `DeviceInfo` once instead of assigning items to it, which is
+  deprecated.
+
+### Fixed
+- **Discovery never returned any devices** (`__init__.py`). It passed an
+  argument `Discover.discover()` does not accept, and the error was swallowed.
+  It now broadcasts on every enabled network adapter, and a failure on one
+  adapter no longer stops the others.
+
+### Removed
+- The vacuum `BATTERY` supported-feature flag (`vacuum.py`).
+
+---
+
 ## [0.5.0]
 
 Customized fork focused on **stability for slower / flaky TP-Link devices**
@@ -92,4 +134,4 @@ update coordinator.
 Based on the Home Assistant core TP-Link integration:
 https://github.com/home-assistant/core/tree/dev/homeassistant/components/tplink
 
-Requires `python-kasa[speedups]==0.10.2`.
+Requires `python-kasa[speedups]==0.13.0`.

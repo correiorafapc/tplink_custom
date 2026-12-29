@@ -1,7 +1,7 @@
 {
   "domain": "tplink_custom",
   "name": "TP-Link Smart Home (Custom)",
-  "version": "0.5.0",
+  "version": "0.6.1",
   "codeowners": [
     "@rpcosta"
   ],
@@ -310,7 +310,7 @@
     "kasa"
   ],
   "requirements": [
-    "python-kasa[speedups]==0.10.2"
+    "python-kasa[speedups]==0.13.0"
   ],
   "integration_type": "device"
 }
