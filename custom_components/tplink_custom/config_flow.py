@@ -297,24 +297,33 @@ class TPLinkConfigFlow(ConfigFlow, domain=DOMAIN):
             except Exception:  # noqa: BLE001
                 return None
 
-        # Ensure HTTP client if needed
-        if getattr(device.config, "uses_http", False):
-            device.config.http_client = create_async_tplink_clientsession(self.hass)
-        device.config.timeout = CONNECT_TIMEOUT
+        # FIX 10: Close this connection before the flow ends, whatever the outcome.
+        # Creating (or reloading) the entry connects to the device again, and the
+        # ES20M can reset both connections when two are open at once (see FIX 5b).
+        try:
+            # Ensure HTTP client if needed
+            if getattr(device.config, "uses_http", False):
+                device.config.http_client = create_async_tplink_clientsession(self.hass)
+            device.config.timeout = CONNECT_TIMEOUT
 
-        await device.update()
-        self._device = device
+            await device.update()
+            self._device = device
 
-        # Unique id = MAC
-        await self.async_set_unique_id(dr.format_mac(device.mac), raise_on_progress=False)
-        if self.source == SOURCE_REAUTH:
-            # The device is already configured here, so the duplicate check below
-            # would always abort before the new credentials are saved. Only make
-            # sure the address still belongs to the same device.
-            self._abort_if_unique_id_mismatch(reason="wrong_device")
-        else:
-            self._abort_if_unique_id_configured(updates={CONF_HOST: host})
-        return device
+            # Unique id = MAC
+            await self.async_set_unique_id(dr.format_mac(device.mac), raise_on_progress=False)
+            if self.source == SOURCE_REAUTH:
+                # The device is already configured here, so the duplicate check below
+                # would always abort before the new credentials are saved. Only make
+                # sure the address still belongs to the same device.
+                self._abort_if_unique_id_mismatch(reason="wrong_device")
+            else:
+                self._abort_if_unique_id_configured(updates={CONF_HOST: host})
+            return device
+        finally:
+            try:
+                await device.protocol.close()
+            except Exception as ex:  # noqa: BLE001
+                _LOGGER.debug("Ignoring error while closing %s: %s", host, ex)
 
     async def _create_entry_from_device(self, device: Device) -> ConfigFlowResult:
         """Create config entry from a connected device."""
