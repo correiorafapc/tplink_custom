@@ -54,7 +54,8 @@ In this order: the value saved in the options, `DEVICE_SCAN_INTERVALS` in `__ini
 
 ## Testing
 
-There are no tests in this repository yet. Before a release, load the integration in the
+Run the tests with `pip install -r requirements_test.txt` and `pytest`. They cover only
+signing in again so far. Before a release, also load the integration in the
 current Home Assistant with simulated devices. python-kasa's repository has recorded
 responses in `tests/fixtures/` for ES20M, S505, HS300, P300 and H100. Check:
 

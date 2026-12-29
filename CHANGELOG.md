@@ -8,6 +8,19 @@ This project is a modified redistribution of HA core (Apache License 2.0).
 
 ---
 
+## [0.6.3]
+
+### Fixed
+- **New TP-Link password could not be saved** (`config_flow.py`). After asking for
+  new credentials, the form stopped with "already configured" and discarded them,
+  so the device stayed signed out. They are now saved and the device reconnects.
+  If a different device answers at the saved address, nothing is changed.
+
+### Added
+- First automated tests, covering re-authentication (`tests/`).
+
+---
+
 ## [0.6.2]
 
 ### Fixed
