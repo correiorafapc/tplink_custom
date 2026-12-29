@@ -147,7 +147,16 @@ class TPLinkDataUpdateCoordinator(DataUpdateCoordinator[None]):
                 self.device.host,
                 self._backoff_skips_remaining,
             )
-            return
+            # Returning normally would count as a successful update and show the
+            # unreachable device as available with its last known state.
+            raise UpdateFailed(
+                translation_domain=DOMAIN,
+                translation_key="device_error",
+                translation_placeholders={
+                    "func": "update",
+                    "exc": "Waiting before the next attempt",
+                },
+            )
 
         # FIX 1: Skip this poll cycle if the previous one is still running.
         # Without this guard, a slow/hanging device.update() causes polls
