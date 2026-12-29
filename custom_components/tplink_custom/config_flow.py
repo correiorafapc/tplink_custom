@@ -10,6 +10,7 @@ from kasa import AuthenticationError, Credentials, Device, Discover, KasaExcepti
 import voluptuous as vol
 
 from homeassistant.config_entries import (
+    SOURCE_REAUTH,
     ConfigEntry,
     ConfigFlow,
     ConfigFlowResult,
@@ -306,7 +307,13 @@ class TPLinkConfigFlow(ConfigFlow, domain=DOMAIN):
 
         # Unique id = MAC
         await self.async_set_unique_id(dr.format_mac(device.mac), raise_on_progress=False)
-        self._abort_if_unique_id_configured(updates={CONF_HOST: host})
+        if self.source == SOURCE_REAUTH:
+            # The device is already configured here, so the duplicate check below
+            # would always abort before the new credentials are saved. Only make
+            # sure the address still belongs to the same device.
+            self._abort_if_unique_id_mismatch(reason="wrong_device")
+        else:
+            self._abort_if_unique_id_configured(updates={CONF_HOST: host})
         return device
 
     async def _create_entry_from_device(self, device: Device) -> ConfigFlowResult:

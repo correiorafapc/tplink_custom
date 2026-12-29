@@ -109,7 +109,8 @@
       "no_devices_found": "No devices found on the network",
       "reauth_successful": "Re-authentication was successful",
       "reconfigure_successful": "Reconfiguration was successful",
-      "cannot_connect": "Failed to connect"
+      "cannot_connect": "Failed to connect",
+      "wrong_device": "A different device answered at this address. Check the device's IP address, then try again."
     }
   },
   "entity": {
