@@ -61,6 +61,8 @@ See `CHANGELOG.md` for version history. In short:
   has its host updated automatically.
 - **Re-authentication** — prompts for new credentials when the stored ones stop
   working.
+- **One connection at a time** — the form closes its connection before the device
+  is set up.
 
 ### Entities (`entity.py`)
 

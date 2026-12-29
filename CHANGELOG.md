@@ -8,6 +8,16 @@ This project is a modified redistribution of HA core (Apache License 2.0).
 
 ---
 
+## [0.6.4]
+
+### Fixed
+- **Connection left open after adding a device** (`config_flow.py`). The form that
+  adds a device, or signs in again, kept its connection open while the device was
+  being set up on a second one. The ES20M can reset when two are open at once. The
+  form now closes its connection first, including when it ends with an error.
+
+---
+
 ## [0.6.3]
 
 ### Fixed
