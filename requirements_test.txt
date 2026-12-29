@@ -1,2 +1,9 @@
+# The plugin also installs the Home Assistant version it was made for.
 pytest-homeassistant-custom-component==0.13.375
+# The same version as in manifest.json.
 python-kasa[speedups]==0.13.0
+# Imported by the camera platform. The same versions as in Home Assistant's
+# ffmpeg, camera and stream integrations.
+ha-ffmpeg==3.2.2
+PyTurboJPEG==1.8.3
+numpy==2.3.2

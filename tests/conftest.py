@@ -19,6 +19,6 @@ def mock_bluetooth_adapters():
 
 @pytest.fixture(autouse=True)
 def _camera_dependencies(hass):
-    """Treat the video integrations as loaded, so their packages are not needed."""
+    """Treat the video integrations as loaded, so they are not started."""
     for domain in ("ffmpeg", "stream"):
         mock_component(hass, domain)
