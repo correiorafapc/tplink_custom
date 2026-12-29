@@ -29,6 +29,9 @@ This project is a modified redistribution of HA core (Apache License 2.0).
   parent, so strip outlets and hub sensors had no "connected via" device.
 - The parent device is now registered before the platforms load
   (`__init__.py`), so the link also works on first setup.
+- **ES20M options suggested the wrong interval** (`config_flow.py`). The form
+  offered 5 seconds instead of the model's safe 30, so saving it made the dimmer
+  poll six times as often. Intervals that are already saved are not changed.
 
 ---
 

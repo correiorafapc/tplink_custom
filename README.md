@@ -115,8 +115,8 @@ and poll interval.
 `SMART_BATCH_SIZE` is in `const.py`. Set it to 1 to turn batching off if SMART
 devices still time out.
 
-> **ES20M:** the options form suggests 5 seconds when no interval has been saved.
-> Enter 30 before saving, or the dimmer will be polled every 5 seconds.
+> **ES20M:** keep the polling interval at 30 seconds. Versions before 0.6.1
+> suggested 5 in the options form, so check the value if you saved it before.
 
 ## Maintenance notes
 

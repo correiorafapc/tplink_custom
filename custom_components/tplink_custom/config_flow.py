@@ -31,7 +31,13 @@ from homeassistant.helpers.selector import (
     NumberSelectorMode,
 )
 
-from . import create_async_tplink_clientsession, get_credentials, mac_alias, set_credentials
+from . import (
+    DEVICE_SCAN_INTERVALS,
+    create_async_tplink_clientsession,
+    get_credentials,
+    mac_alias,
+    set_credentials,
+)
 from .const import (
     CONF_AES_KEYS,
     CONF_CONNECTION_PARAMETERS,
@@ -324,6 +330,19 @@ class TPLinkConfigFlow(ConfigFlow, domain=DOMAIN):
 class TPLinkOptionsFlow(OptionsFlowWithReload):
     """Options flow handler for TP-Link custom."""
 
+    def _default_scan_interval(self) -> int:
+        """Return the model's safe interval, or the integration default.
+
+        The model comes from the device registry, so this also works while the
+        entry is not loaded (e.g. the device is offline).
+        """
+        for device in dr.async_entries_for_config_entry(
+            dr.async_get(self.hass), self.config_entry.entry_id
+        ):
+            if device.model in DEVICE_SCAN_INTERVALS:
+                return DEVICE_SCAN_INTERVALS[device.model]
+        return DEFAULT_SCAN_INTERVAL
+
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
@@ -346,7 +365,7 @@ class TPLinkOptionsFlow(OptionsFlowWithReload):
                         vol.Required(
                             CONF_SCAN_INTERVAL,
                             default=self.config_entry.options.get(
-                                CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL
+                                CONF_SCAN_INTERVAL, self._default_scan_interval()
                             ),
                         ): NumberSelector(
                             NumberSelectorConfig(
