@@ -18,6 +18,10 @@ This project is a modified redistribution of HA core (Apache License 2.0).
   reports as offline now show as unavailable, using python-kasa's new
   `is_available`. The matching `available` feature is excluded, so it does not
   get an entity of its own.
+- The minimum Home Assistant version in `hacs.json` is now **2026.8.0**, the
+  first release with the device registry lookup used by `entity.py`.
+- Updated the README to cover changes outside `coordinator.py`, and to install
+  through the Home Assistant Marketplace, which replaced HACS in 2026.11.
 
 ### Fixed
 - **Child devices were not linked to their parent** (`entity.py`). The device
@@ -25,6 +29,9 @@ This project is a modified redistribution of HA core (Apache License 2.0).
   parent, so strip outlets and hub sensors had no "connected via" device.
 - The parent device is now registered before the platforms load
   (`__init__.py`), so the link also works on first setup.
+- **ES20M options suggested the wrong interval** (`config_flow.py`). The form
+  offered 5 seconds instead of the model's safe 30, so saving it made the dimmer
+  poll six times as often. Intervals that are already saved are not changed.
 
 ---
 
