@@ -8,6 +8,16 @@ This project is a modified redistribution of HA core (Apache License 2.0).
 
 ---
 
+## [0.6.2]
+
+### Fixed
+- **Unreachable devices shown as available** (`coordinator.py`). Polls skipped by
+  the failure backoff counted as successful, so a device that had stopped
+  answering went back to its last known state between attempts, and the same error
+  was logged again on each one. It now stays unavailable until it answers.
+
+---
+
 ## [0.6.1]
 
 ### Changed
