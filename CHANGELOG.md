@@ -20,7 +20,8 @@ This project is a modified redistribution of HA core (Apache License 2.0).
   get an entity of its own.
 - The minimum Home Assistant version in `hacs.json` is now **2026.8.0**, the
   first release with the device registry lookup used by `entity.py`.
-- Updated the README to cover changes outside `coordinator.py`.
+- Updated the README to cover changes outside `coordinator.py`, and to install
+  through the Home Assistant Marketplace, which replaced HACS in 2026.11.
 
 ### Fixed
 - **Child devices were not linked to their parent** (`entity.py`). The device

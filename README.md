@@ -76,14 +76,30 @@ Packaging: the domain is **`tplink_custom`** (so it can coexist with the core
 - `python-kasa[speedups]==0.13.0` (declared in the manifest; HA installs it
   automatically).
 
-## Installation (via HACS)
+## Installation
 
-1. HACS → **Integrations** → three-dot menu → **Custom repositories**.
-2. Add this repository's URL, category **Integration**.
-3. Install **"TP-Link Smart Home (Custom)"**, then **restart Home Assistant**.
-4. Add it via **Settings → Devices & Services → Add Integration** and enter the
-   device's IP address or hostname. Devices found through DHCP are also offered,
-   and are only added after you confirm.
+### Home Assistant 2026.11 or newer (Marketplace)
+
+HACS is built into Home Assistant as the **Marketplace** since 2026.11.
+
+1. Go to **Settings → Marketplace** and select **Add from link**.
+2. Enter `https://github.com/correiorafapc/tplink_custom` and select **Add**.
+   Connect your GitHub account if asked; custom repositories require it.
+3. Open **TP-Link Smart Home (Custom)** in the list and select **Install**, check
+   the version, then select **Install** again.
+4. Restart Home Assistant.
+5. Go to **Settings → Devices & services → Add integration**, choose **TP-Link
+   Smart Home (Custom)** and enter the device's IP address or hostname. Devices
+   found through DHCP are also offered, and are only added after you confirm.
+
+If you already installed this through HACS, Home Assistant moves it to the
+Marketplace when you upgrade, and it keeps getting updates there.
+
+### Home Assistant 2026.8 to 2026.10 (HACS)
+
+1. In HACS, open the three-dot menu and select **Custom repositories**.
+2. Add this repository's URL with the type **Integration**.
+3. Download **TP-Link Smart Home (Custom)**, then continue from step 4 above.
 
 > If you also run the built-in TP-Link integration, note both may try to
 > discover the same devices. Using the custom domain avoids a hard collision,
