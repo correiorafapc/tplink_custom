@@ -11,6 +11,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from custom_components.tplink_custom.const import DOMAIN
 from custom_components.tplink_custom.coordinator import TPLinkDataUpdateCoordinator
 from homeassistant.exceptions import ConfigEntryAuthFailed
+from homeassistant.helpers import device_registry as dr
 
 PKG = "custom_components.tplink_custom"
 DOWN = KasaException("down")
@@ -133,3 +134,42 @@ async def test_one_poll_at_a_time(coordinator, device):
 
     release.set()
     await first
+
+
+async def test_missing_child_is_removed(hass, device, caplog):
+    """A child the device no longer reports leaves Home Assistant, others stay."""
+    entry = MockConfigEntry(domain=DOMAIN)
+    entry.add_to_hass(hass)
+    other_entry = MockConfigEntry(domain=DOMAIN)
+    other_entry.add_to_hass(hass)
+    registry = dr.async_get(hass)
+    for owner, device_id in (
+        (entry, "kept"),
+        (entry, "gone"),
+        (other_entry, "gone"),
+    ):
+        registry.async_get_or_create(
+            config_entry_id=owner.entry_id, identifiers={(DOMAIN, device_id)}
+        )
+
+    kept, gone = MagicMock(device_id="kept"), MagicMock(device_id="gone")
+    device.children = [kept, gone]
+    coordinator = TPLinkDataUpdateCoordinator(
+        hass, device, timedelta(seconds=30), entry
+    )
+    device.children = [kept]
+    await coordinator.async_refresh()
+
+    assert coordinator.last_update_success
+    assert coordinator.removed_child_device_ids == {"gone"}
+
+    def _registered(device_id, owner):
+        return registry.async_get_device_by_identifier(
+            (DOMAIN, device_id), owner.entry_id
+        )
+
+    assert _registered("kept", entry)
+    assert not _registered("gone", entry)
+    assert _registered("gone", other_entry)
+    # Home Assistant's warning about functions it is going to remove.
+    assert "will stop working" not in caplog.text
