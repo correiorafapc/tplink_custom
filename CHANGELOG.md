@@ -8,6 +8,15 @@ This project is a modified redistribution of HA core (Apache License 2.0).
 
 ---
 
+## [0.6.5]
+
+### Changed
+- **Device names in the log** (`coordinator.py`). Warnings and errors about a
+  device now show its name in Home Assistant next to its IP address, such as
+  `Update failed for Pantry light (192.0.2.1)`, also while it is unreachable.
+
+---
+
 ## [0.6.4]
 
 ### Fixed
