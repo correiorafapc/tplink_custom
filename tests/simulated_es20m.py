@@ -52,6 +52,7 @@ class SimulatedES20M:
         self.reset_next = 0  # reset this many connections, then answer again
         self.connections = 0
         self.max_open = 0
+        self.transitions: list[dict] = []  # set_dimmer_transition calls received
         self._open: set[asyncio.StreamWriter] = set()
         self._server: asyncio.Server | None = None
 
@@ -110,6 +111,7 @@ class SimulatedES20M:
             self.sysinfo["relay_state"] = args["state"]
             return {"err_code": 0}
         if (module, name) == ("smartlife.iot.dimmer", "set_dimmer_transition"):
+            self.transitions.append(args)
             self.sysinfo["relay_state"] = int(args["brightness"] > 0)
             return {"err_code": 0}
         return ANSWERS.get(

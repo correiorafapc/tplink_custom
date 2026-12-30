@@ -111,6 +111,17 @@ async def test_turn_on_and_off(hass, dimmer, coordinator):
     assert dimmer.max_open == 1
 
 
+async def test_brightness_and_transition(hass, dimmer, coordinator):
+    """The light action's brightness and transition reach the device."""
+    await hass.services.async_call(
+        "light",
+        "turn_on",
+        {ATTR_ENTITY_ID: LIGHT, "brightness": 51, "transition": 2},
+        blocking=True,
+    )
+    assert dimmer.transitions == [{"brightness": 20, "duration": 2000}]
+
+
 async def test_unreachable_then_recovers(hass, dimmer, coordinator):
     """A dimmer that refuses connections stays unavailable until it answers."""
     await dimmer.stop()
