@@ -50,14 +50,21 @@ In this order: the value saved in the options, `DEVICE_SCAN_INTERVALS` in `__ini
 - Compare what the old and new versions send to an ES20M (`kasa/iot/`, `protocols/`,
   `transports/`).
 - 0.13.0 is the minimum: `entity.py` uses `Device.is_available`.
-- Also update the version in `README.md` and at the end of `CHANGELOG.md`.
+- Also update the version in `requirements_test.txt`, `README.md` and at the end of
+  `CHANGELOG.md`.
 
 ## Testing
 
-Run the tests with `pip install -r requirements_test.txt` and `pytest`. They cover only
-signing in again so far. Before a release, also load the integration in the
-current Home Assistant with simulated devices. python-kasa's repository has recorded
-responses in `tests/fixtures/` for ES20M, S505, HS300, P300 and H100. Check:
+Run the tests with `pip install -r requirements_test.txt` and `pytest` (Python 3.14).
+GitHub runs them on every pull request (`.github/workflows/tests.yml`). They cover adding a
+device, signing in again, the polling rules, and the whole integration against a simulated
+ES20M (`tests/simulated_es20m.py`) that can refuse, reset or ignore connections.
+
+They use the Home Assistant version that `pytest-homeassistant-custom-component` was made
+for, which can be older than the current one, and no SMART/KLAP device. Before a release,
+also load the integration in the current Home Assistant with simulated devices.
+python-kasa's repository has recorded responses in `tests/fixtures/` for ES20M, S505, HS300,
+P300 and H100. Check:
 
 - setup, refresh, on/off and unload
 - a device that refuses connections stays unavailable, then recovers
