@@ -8,6 +8,16 @@ This project is a modified redistribution of HA core (Apache License 2.0).
 
 ---
 
+## [0.6.7]
+
+### Changed
+- **Ready for Home Assistant 2028.2** (`light.py`, `siren.py`, `climate.py`).
+  Constants that Home Assistant removes in that version are no longer used, so
+  Home Assistant 2027.1 stops logging "The deprecated constant ... was used from
+  tplink_custom". Nothing changes in how devices are controlled.
+
+---
+
 ## [0.6.6]
 
 ### Changed

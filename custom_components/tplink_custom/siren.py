@@ -10,9 +10,6 @@ from typing import TYPE_CHECKING, Any, cast
 from kasa import Device, Module
 
 from homeassistant.components.siren import (
-    ATTR_DURATION,
-    ATTR_TONE,
-    ATTR_VOLUME_LEVEL,
     DOMAIN as SIREN_DOMAIN,
     SirenEntity,
     SirenEntityDescription,
@@ -24,7 +21,7 @@ from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import TPLinkConfigEntry, legacy_device_id
-from .const import DOMAIN
+from .const import ATTR_DURATION, ATTR_TONE, ATTR_VOLUME_LEVEL, DOMAIN
 from .coordinator import TPLinkDataUpdateCoordinator
 from .entity import (
     CoordinatedTPLinkModuleEntity,

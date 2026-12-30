@@ -24,6 +24,19 @@ DEFAULT_SCAN_INTERVAL = 5  # Every device polls at 5s unless overridden per-devi
 # Identifier used for primary control state.
 PRIMARY_STATE_ID = "state"
 
+# Names of the fields that Home Assistant's light and siren actions pass to the
+# entities. Home Assistant removes its own ATTR_* constants for them in 2028.2, and
+# the LightServiceArgument and SirenServiceArgument that replace them are missing in
+# the oldest version supported here (hacs.json), so they are defined here.
+ATTR_BRIGHTNESS: Final = "brightness"
+ATTR_COLOR_TEMP_KELVIN: Final = "color_temp_kelvin"
+ATTR_DURATION: Final = "duration"
+ATTR_EFFECT: Final = "effect"
+ATTR_HS_COLOR: Final = "hs_color"
+ATTR_TONE: Final = "tone"
+ATTR_TRANSITION: Final = "transition"
+ATTR_VOLUME_LEVEL: Final = "volume_level"
+
 ATTR_CURRENT_A: Final = "current_a"
 ATTR_CURRENT_POWER_W: Final = "current_power_w"
 ATTR_TODAY_ENERGY_KWH: Final = "today_energy_kwh"
