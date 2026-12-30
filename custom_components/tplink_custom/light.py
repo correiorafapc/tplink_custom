@@ -457,7 +457,7 @@ class TPLinkLightEffectEntity(TPLinkLightEntity):
                 )
                 return
             else:
-                _LOGGER.error("Invalid effect %s for %s", effect, self._device.host)
+                _LOGGER.error("Invalid effect %s for %s", effect, self.coordinator.name)
                 return
 
         if ATTR_COLOR_TEMP_KELVIN in kwargs:

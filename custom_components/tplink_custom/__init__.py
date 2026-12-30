@@ -390,14 +390,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: TPLinkConfigEntry) -> bo
 
     # Resolve polling interval: options → model default → global default
     update_interval = _get_update_interval(entry, device)
+    coordinator = TPLinkDataUpdateCoordinator(hass, device, update_interval, entry)
     _LOGGER.info(
-        "TP-Link %s (%s) polling interval: %ds",
+        "TP-Link %s %s polling interval: %ds",
         device.model,
-        host,
+        coordinator.name,
         update_interval.total_seconds(),
     )
 
-    coordinator = TPLinkDataUpdateCoordinator(hass, device, update_interval, entry)
     await coordinator.async_config_entry_first_refresh()
 
     # Runtime data

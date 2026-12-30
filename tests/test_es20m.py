@@ -21,6 +21,7 @@ from homeassistant.const import (
     STATE_ON,
     STATE_UNAVAILABLE,
 )
+from homeassistant.helpers import device_registry as dr
 from homeassistant.util import dt as dt_util
 
 from .simulated_es20m import HOST, SimulatedES20M
@@ -141,6 +142,22 @@ async def test_frozen_dimmer(hass, dimmer, coordinator):
     # python-kasa tries 4 times, and the coordinator asks it twice.
     assert dimmer.connections - before <= 8
     assert dimmer.max_open == 1
+
+
+async def test_log_shows_name_and_address(hass, dimmer, coordinator, caplog):
+    """Errors name the device as the user does, also while it is unreachable."""
+    registry = dr.async_get(hass)
+    device = registry.async_get_device_by_identifier(
+        (DOMAIN, coordinator.device.device_id), coordinator.config_entry.entry_id
+    )
+    dimmer.mode = "reset"
+    await coordinator.async_refresh()
+    assert f"Update failed for {device.name} ({HOST}) (failure #1)" in caplog.text
+    assert f"Error fetching {device.name} ({HOST}) data" in caplog.text
+
+    registry.async_update_device(device.id, name_by_user="Pantry")
+    await coordinator.async_refresh()
+    assert f"Update failed for Pantry ({HOST}) (failure #2)" in caplog.text
 
 
 async def test_brief_resets_stay_available(hass, dimmer, coordinator):

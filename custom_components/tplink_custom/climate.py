@@ -132,7 +132,7 @@ class TPLinkClimateEntity(CoordinatedTPLinkModuleEntity, ClimateEntity):
         else:
             _LOGGER.error(
                 "Unable to get min/max target temperature for %s, using defaults",
-                device.host,
+                self.coordinator.name,
             )
 
         if temperature_feature := self._thermostat_module.get_feature("temperature"):
@@ -142,7 +142,7 @@ class TPLinkClimateEntity(CoordinatedTPLinkModuleEntity, ClimateEntity):
         else:
             _LOGGER.error(
                 "Unable to get correct temperature unit for %s, defaulting to celsius",
-                device.host,
+                self.coordinator.name,
             )
             self._attr_temperature_unit = UnitOfTemperature.CELSIUS
 

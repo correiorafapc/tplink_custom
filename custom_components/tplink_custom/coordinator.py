@@ -90,6 +90,19 @@ type TPLinkConfigEntry = ConfigEntry[TPLinkData]
 REQUEST_REFRESH_DELAY = 0.35
 
 
+def _log_name(hass: HomeAssistant, device: Device, entry: TPLinkConfigEntry) -> str:
+    """Return the device's name in Home Assistant and its IP address, for logs.
+
+    Only uses what is already in memory, so it also works, and sends nothing,
+    when the device is unreachable.
+    """
+    registered = dr.async_get(hass).async_get_device_by_identifier(
+        (DOMAIN, device.device_id), entry.entry_id
+    )
+    name = registered and (registered.name_by_user or registered.name)
+    return f"{name or device.alias or entry.title} ({device.host})"
+
+
 class TPLinkDataUpdateCoordinator(DataUpdateCoordinator[None]):
     """DataUpdateCoordinator to gather data for a specific TPLink device."""
 
@@ -120,7 +133,7 @@ class TPLinkDataUpdateCoordinator(DataUpdateCoordinator[None]):
             hass,
             _LOGGER,
             config_entry=config_entry,
-            name=device.host,
+            name=_log_name(hass, device, config_entry),
             update_interval=update_interval,
             # We don't want an immediate refresh since the device
             # takes a moment to reflect the state change
@@ -138,13 +151,16 @@ class TPLinkDataUpdateCoordinator(DataUpdateCoordinator[None]):
 
     async def _async_update_data(self) -> None:
         """Fetch all device and sensor data from api."""
+        # Home Assistant also uses this name in its own "Error fetching" message.
+        # Set on each poll, so that renaming the device takes effect.
+        self.name = _log_name(self.hass, self.device, self.config_entry)
 
         # FIX 4: Skip extra cycles when the device has been repeatedly failing.
         if self._backoff_skips_remaining > 0:
             self._backoff_skips_remaining -= 1
             _LOGGER.debug(
                 "Backing off poll for %s — %d skip(s) remaining after repeated failures",
-                self.device.host,
+                self.name,
                 self._backoff_skips_remaining,
             )
             # Returning normally would count as a successful update and show the
@@ -164,7 +180,7 @@ class TPLinkDataUpdateCoordinator(DataUpdateCoordinator[None]):
         if self._update_lock.locked():
             _LOGGER.debug(
                 "Skipping poll for %s — previous update still in progress",
-                self.device.host,
+                self.name,
             )
             return
 
@@ -180,7 +196,7 @@ class TPLinkDataUpdateCoordinator(DataUpdateCoordinator[None]):
                 self._record_failure()
                 _LOGGER.warning(
                     "Update timed out for %s after %ds (failure #%d)",
-                    self.device.host,
+                    self.name,
                     UPDATE_TIMEOUT,
                     self._consecutive_failures,
                 )
@@ -211,7 +227,7 @@ class TPLinkDataUpdateCoordinator(DataUpdateCoordinator[None]):
                 # cause is visible instead of the generic "device_error" key.
                 _LOGGER.warning(
                     "Update failed for %s (failure #%d): %s: %s",
-                    self.device.host,
+                    self.name,
                     self._consecutive_failures,
                     type(ex).__name__,
                     ex,
@@ -235,7 +251,7 @@ class TPLinkDataUpdateCoordinator(DataUpdateCoordinator[None]):
                 if self._consecutive_failures > 0:
                     _LOGGER.info(
                         "Poll recovered for %s after %d consecutive failure(s)",
-                        self.device.host,
+                        self.name,
                         self._consecutive_failures,
                     )
                 self._consecutive_failures = 0
@@ -264,7 +280,7 @@ class TPLinkDataUpdateCoordinator(DataUpdateCoordinator[None]):
                 )
                 if attempt == 2:
                     _LOGGER.debug(
-                        "Update for %s succeeded on retry", self.device.host
+                        "Update for %s succeeded on retry", self.name
                     )
                 return
             except AuthenticationError:
@@ -276,7 +292,7 @@ class TPLinkDataUpdateCoordinator(DataUpdateCoordinator[None]):
                     # and fall through to the second attempt.
                     _LOGGER.debug(
                         "Update for %s failed on attempt 1 (%s) — retrying once",
-                        self.device.host,
+                        self.name,
                         type(ex).__name__,
                     )
                     await self._close_protocol()
@@ -297,7 +313,7 @@ class TPLinkDataUpdateCoordinator(DataUpdateCoordinator[None]):
             self._backoff_skips_remaining = skip
             _LOGGER.warning(
                 "%s has failed %d consecutive poll(s) — backing off for %d cycle(s)",
-                self.device.host,
+                self.name,
                 self._consecutive_failures,
                 skip,
             )
@@ -309,7 +325,7 @@ class TPLinkDataUpdateCoordinator(DataUpdateCoordinator[None]):
         except Exception as ex:  # noqa: BLE001
             _LOGGER.debug(
                 "Ignoring error while closing protocol for %s: %s",
-                self.device.host,
+                self.name,
                 ex,
             )
 
