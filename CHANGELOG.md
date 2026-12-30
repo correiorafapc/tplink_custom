@@ -8,6 +8,15 @@ This project is a modified redistribution of HA core (Apache License 2.0).
 
 ---
 
+## [0.6.6]
+
+### Changed
+- **Ready for Home Assistant 2027.8** (`coordinator.py`). Two device registry calls
+  that stop working in that version were replaced. They ran only when a device
+  stopped reporting one of its child devices, such as an outlet of a power strip.
+
+---
+
 ## [0.6.5]
 
 ### Changed
