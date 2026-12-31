@@ -8,6 +8,18 @@ This project is a modified redistribution of HA core (Apache License 2.0).
 
 ---
 
+## [0.6.8]
+
+### Changed
+- **Longer pause before the retry** (`coordinator.py`, FIX 7). When a poll fails,
+  the integration now waits 5 seconds instead of 1 before its second attempt, so a
+  device that resets connections for a few seconds no longer turns unavailable. This
+  is meant for the short failures seen on KS200M switches. The number of requests
+  stays the same. A device that is really down shows as unavailable about 4 seconds
+  later than before.
+
+---
+
 ## [0.6.7]
 
 ### Changed

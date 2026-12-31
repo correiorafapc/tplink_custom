@@ -3,6 +3,7 @@
 import asyncio
 import json
 import struct
+import time
 
 from kasa.transports.xortransport import XorEncryption
 
@@ -50,6 +51,7 @@ class SimulatedES20M:
         self.port: int | None = None
         self.mode = "ok"  # or "reset", "hang"
         self.reset_next = 0  # reset this many connections, then answer again
+        self.reset_until = 0.0  # reset connections until this time.monotonic()
         self.connections = 0
         self.max_open = 0
         self.transitions: list[dict] = []  # set_dimmer_transition calls received
@@ -83,7 +85,11 @@ class SimulatedES20M:
                 request = json.loads(
                     XorEncryption.decrypt(await reader.readexactly(size))
                 )
-                if self.mode == "reset" or self.reset_next:
+                if (
+                    self.mode == "reset"
+                    or self.reset_next
+                    or time.monotonic() < self.reset_until
+                ):
                     self.reset_next = max(0, self.reset_next - 1)
                     writer.transport.abort()
                     return

@@ -73,7 +73,12 @@ MAX_BACKOFF_SKIPS = 8    # hard cap (~4 min at 30s interval)
 # but answers cleanly on an immediate second attempt. Doing one quick retry
 # within the same poll cycle means the entity never flips to unavailable for
 # these blips, cutting visible failures significantly.
-RETRY_BACKOFF_DELAY = 1.0  # seconds to wait before the single retry
+#
+# python-kasa already makes 4 tries in a few milliseconds when a connection is
+# reset, so with a pause of 1 s both attempts were over in about a second. KS200M
+# switches were still resetting connections by then, but answered a later poll.
+# A longer pause gives them time to recover without sending more requests.
+RETRY_BACKOFF_DELAY = 5.0  # seconds to wait before the single retry
 
 
 @dataclass(slots=True)

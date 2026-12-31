@@ -2,6 +2,7 @@
 
 import asyncio
 from datetime import timedelta
+import time
 from unittest.mock import patch
 
 import pytest
@@ -11,6 +12,7 @@ from pytest_homeassistant_custom_component.common import (
 )
 
 from custom_components.tplink_custom.const import DOMAIN
+from custom_components.tplink_custom.coordinator import RETRY_BACKOFF_DELAY
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import (
     ATTR_ENTITY_ID,
@@ -179,6 +181,20 @@ async def test_brief_resets_stay_available(hass, dimmer, coordinator):
 
     assert dimmer.reset_next == 0
     assert hass.states.get(LIGHT).state == STATE_OFF
+
+
+async def test_resets_for_a_few_seconds_stay_available(hass, dimmer, coordinator):
+    """The real pause before the retry outlasts resets of a few seconds."""
+    before = dimmer.connections
+    dimmer.reset_until = time.monotonic() + 3
+    with patch(f"{PKG}.coordinator.RETRY_BACKOFF_DELAY", RETRY_BACKOFF_DELAY):
+        await coordinator.async_refresh()
+    await hass.async_block_till_done()
+
+    assert hass.states.get(LIGHT).state == STATE_OFF
+    # 4 quick tries by python-kasa, then one that works.
+    assert dimmer.connections - before == 5
+    assert dimmer.max_open == 1
 
 
 async def test_silent_dimmer(hass, dimmer, coordinator):
