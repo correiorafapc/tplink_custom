@@ -34,8 +34,8 @@ See `CHANGELOG.md` for version history. In short:
   limited TCP stack.
 - **Hard update timeout** (`UPDATE_TIMEOUT`, 25 s) — a hung connection can never
   hold the coordinator lock open indefinitely.
-- **Retry-once on transient errors** — one quick in-cycle retry before marking a
-  device unavailable, since many resets are transient.
+- **Retry-once on transient errors** — one in-cycle retry after a 5 s pause before
+  marking a device unavailable, since many resets are transient.
 - **Consecutive-failure backoff** — progressively skips cycles for a repeatedly
   failing device so it isn't hammered, and self-recovers on the first clean poll.
 - **Clearer failure logging** — logs the real exception type/message.

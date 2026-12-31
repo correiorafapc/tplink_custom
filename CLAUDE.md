@@ -21,7 +21,8 @@ and SMART/KLAP plugs such as the S505. The code is in `custom_components/tplink_
 
 1. If the device failed 3 or more times in a row, some polls are skipped (backoff).
 2. Only one poll runs at a time (`_update_lock`).
-3. The update has a 25 s limit (`UPDATE_TIMEOUT`) and is retried once after 1 s.
+3. The update has a 25 s limit (`UPDATE_TIMEOUT`) and is retried once after 5 s
+   (`RETRY_BACKOFF_DELAY`). python-kasa also makes 4 quick tries within each attempt.
    Authentication errors are not retried.
 4. The connection is closed after every poll, successful or not.
 
@@ -39,6 +40,8 @@ In this order: the value saved in the options, `DEVICE_SCAN_INTERVALS` in `__ini
   (`[Errno 104] Connection reset by peer` on port 9999) until its Restart button is
   pressed. This is also reported with TP-Link's own firmware updates installed, so do not
   assume a code change caused it. Compare the traffic before and after.
+- **KS200M:** can reset connections briefly and then recover without help, also at a
+  30 s interval. The 5 s pause before the retry is meant to hide this.
 - **S505 and other SMART/KLAP devices:** can time out on large grouped requests, often
   overnight. `SMART_BATCH_SIZE = 2` keeps requests small; 1 turns grouping off.
 
